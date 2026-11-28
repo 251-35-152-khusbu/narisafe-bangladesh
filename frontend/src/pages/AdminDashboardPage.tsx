@@ -16,7 +16,7 @@ import {
 import { apiDelete, apiGet, apiPatch, apiPost } from '../services/api';
 import type { LocationSummary, NetworkCoverageResponse } from '../types/domain';
 
-type AdminTab = 'overview' | 'incidents' | 'news' | 'stats' | 'network' | 'users' | 'logs';
+type AdminTab = 'overview' | 'incidents' | 'news' | 'stats' | 'network' | 'users' | 'logs' | 'checkins';
 
 interface AdminIncident {
   id: string;
@@ -58,6 +58,15 @@ interface AuditLogEntry {
   createdAt: string;
 }
 
+interface AdminCheckInEntry {
+  id: string;
+  status: 'safe_checkin' | 'might_be_in_danger' | 'in_danger';
+  matchedAreaName: string;
+  district: string;
+  note: string;
+  createdAt: string;
+}
+
 export function AdminDashboardPage() {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -67,6 +76,7 @@ export function AdminDashboardPage() {
   const [locations, setLocations] = useState<LocationSummary[]>([]);
   const [networkData, setNetworkData] = useState<NetworkCoverageResponse | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [checkIns, setCheckIns] = useState<AdminCheckInEntry[]>([]);
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +102,7 @@ export function AdminDashboardPage() {
 
   async function refreshAll() {
     try {
-      const [ov, inc, nws, usr, locs, net, logs] = await Promise.all([
+      const [ov, inc, nws, usr, locs, net, logs, chk] = await Promise.all([
         apiGet<{ counts: Record<string, number> }>('/admin/overview'),
         apiGet<AdminIncident[]>('/admin/incidents'),
         apiGet<AdminNewsItem[]>('/admin/news'),
@@ -100,6 +110,7 @@ export function AdminDashboardPage() {
         apiGet<LocationSummary[]>('/locations/search'),
         apiGet<NetworkCoverageResponse>('/network'),
         apiGet<{ auditLogs: AuditLogEntry[] }>('/admin/audit-logs'),
+        apiGet<AdminCheckInEntry[]>('/admin/checkins'),
       ]);
       setCounts(ov.counts);
       setIncidents(inc);
@@ -108,6 +119,7 @@ export function AdminDashboardPage() {
       setLocations(locs);
       setNetworkData(net);
       setAuditLogs(logs.auditLogs);
+      setCheckIns(chk);
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to load admin workspace.');
@@ -235,6 +247,7 @@ export function AdminDashboardPage() {
     { id: 'stats', label: 'Crime Stats', icon: BarChart3 },
     { id: 'network', label: 'Locations & Network', icon: Signal },
     { id: 'users', label: 'Users & Roles', icon: Users },
+    { id: 'checkins', label: `Check-Ins (${checkIns.length})`, icon: MapPin },
     { id: 'logs', label: 'Audit Logs', icon: ShieldCheck },
   ];
 
@@ -596,6 +609,42 @@ export function AdminDashboardPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Check-Ins Tab */}
+      {tab === 'checkins' && (
+        <div className="rounded-2xl border border-purple-100 bg-white p-5 shadow-xs space-y-2.5">
+          <h2 className="text-base font-bold text-[#1E1B2E]">
+            Opt-In Safety Companion Check-Ins ({checkIns.length})
+          </h2>
+          {checkIns.length === 0 ? (
+            <p className="text-xs text-[#524B69]">No check-ins logged yet.</p>
+          ) : (
+            checkIns.map((c) => (
+              <div
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-100 bg-[#FAF8FC] px-4 py-2.5 text-xs"
+              >
+                <div>
+                  <span
+                    className={`rounded px-2 py-0.5 font-semibold mr-2 ${
+                      c.status === 'in_danger'
+                        ? 'bg-rose-100 text-rose-800'
+                        : c.status === 'might_be_in_danger'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {c.status}
+                  </span>
+                  <span className="font-semibold text-[#1E1B2E]">{c.matchedAreaName}</span>
+                  {c.note && <span className="text-[#524B69] ml-2">— {c.note}</span>}
+                </div>
+                <span className="text-slate-500">{c.createdAt.slice(0, 19).replace('T', ' ')}</span>
+              </div>
+            ))
+          )}
         </div>
       )}
 

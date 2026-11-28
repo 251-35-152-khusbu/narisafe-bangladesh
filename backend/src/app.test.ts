@@ -381,4 +381,38 @@ describe('NariSafe Bangladesh API', () => {
     assert.equal(promoteUser.status, 200);
     assert.equal(promoteUser.body.data.role, 'admin');
   });
+
+  it('Companion Wrapper & SOS Check-In: aggregates location details, adapts safety message, and logs consented check-in', async () => {
+    const summaryRes = await request(app).get(
+      '/api/companion/summary?lat=23.807&lng=90.369&userStatus=might_be_in_danger'
+    );
+    assert.equal(summaryRes.status, 200);
+    assert.equal(summaryRes.body.data.matchedLocation.district, 'Dhaka');
+    assert.ok(summaryRes.body.data.safetyMessage.headline.length > 0);
+    assert.ok(summaryRes.body.data.sosMessageTemplate.includes('999'));
+    assert.ok(summaryRes.body.data.nearestEmergency.length > 0);
+
+    // Distant coordinates (> 25km from any mapped location) -> Insufficient Data
+    const farRes = await request(app).get('/api/companion/summary?lat=21.4272&lng=92.0058');
+    assert.equal(farRes.status, 200);
+    assert.equal(farRes.body.data.safetyTrend.concernCategory, 'Insufficient Data');
+
+    const badCheckIn = await request(app).post('/api/companion/checkin').send({
+      status: 'in_danger',
+      latitude: 23.807,
+      longitude: 90.369,
+      consentGiven: false,
+    });
+    assert.equal(badCheckIn.status, 400);
+
+    const goodCheckIn = await request(app).post('/api/companion/checkin').send({
+      status: 'might_be_in_danger',
+      latitude: 23.807,
+      longitude: 90.369,
+      note: 'Poorly lit bus stop.',
+      consentGiven: true,
+    });
+    assert.equal(goodCheckIn.status, 201);
+    assert.equal(goodCheckIn.body.data.dispatchStatus, 'logged_in_narisafe_only');
+  });
 });

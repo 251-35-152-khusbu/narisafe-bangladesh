@@ -1136,5 +1136,6 @@ export function buildInitialSeedData(): RuntimeStoreData {
         createdAt: NOW,
       },
     ],
+    safetyCheckIns: [],
   };
 }

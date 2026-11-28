@@ -14,6 +14,7 @@ import { RouteComparisonPage } from './pages/RouteComparisonPage';
 import { EmergencyPage } from './pages/EmergencyPage';
 import { AuthPage } from './pages/AuthPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { SafetyCompanionPage } from './pages/SafetyCompanionPage';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/trends" element={<SafetyTrendsPage />} />
         <Route path="/routes" element={<RouteComparisonPage />} />
         <Route path="/emergency" element={<EmergencyPage />} />
+        <Route path="/companion" element={<SafetyCompanionPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route
           path="/admin"

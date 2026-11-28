@@ -13,23 +13,28 @@ async function runMigrations() {
     process.exit(1);
   }
 
-  const migrationPath = path.resolve(__dirname, '../../../database/migrations/001_initial_schema.sql');
+  const migrationsDir = path.resolve(__dirname, '../../../database/migrations');
   const seedPath = path.resolve(__dirname, '../../../database/seeds/001_demo_seed.sql');
-
-  const schemaSql = fs.readFileSync(migrationPath, 'utf-8');
-  const seedSql = fs.readFileSync(seedPath, 'utf-8');
+  const migrationFiles = fs
+    .readdirSync(migrationsDir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
 
   const pool = new pg.Pool({ connectionString: env.databaseUrl });
   const client = await pool.connect();
 
   try {
-    console.log('[NariSafe Migrate] Applying 001_initial_schema.sql...');
-    await client.query('BEGIN');
-    await client.query(schemaSql);
-    await client.query('COMMIT');
+    for (const file of migrationFiles) {
+      console.log(`[NariSafe Migrate] Applying ${file}...`);
+      const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
+      await client.query('BEGIN');
+      await client.query(sql);
+      await client.query('COMMIT');
+    }
 
     if (process.argv.includes('--seed')) {
       console.log('[NariSafe Migrate] Applying 001_demo_seed.sql...');
+      const seedSql = fs.readFileSync(seedPath, 'utf-8');
       await client.query('BEGIN');
       await client.query(seedSql);
       await client.query('COMMIT');

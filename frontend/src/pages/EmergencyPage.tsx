@@ -14,6 +14,7 @@ import {
 import { apiGet } from '../services/api';
 import type { EmergencyHelpline } from '../types/domain';
 import { DisclaimerBanner } from '../components/ui/DisclaimerBanner';
+import { haversineKm, loadOfflinePack, saveOfflinePack } from '../utils/offlineSafetyPack';
 
 interface EmergencyDirectoryResponse {
   nationalHelplines: EmergencyHelpline[];
@@ -63,8 +64,36 @@ export function EmergencyPage() {
 
     setLoading(true);
     apiGet<EmergencyDirectoryResponse>(`/emergency?${params.toString()}`)
-      .then((res) => setData(res))
-      .catch(() => {})
+      .then((res) => {
+        setData(res);
+        saveOfflinePack({
+          nationalHelplines: res.nationalHelplines,
+          facilities: res.facilities,
+        });
+      })
+      .catch(() => {
+        const pack = loadOfflinePack();
+        const facilities = pack.facilities
+          .filter((f) => !district || f.district === district)
+          .map((f) => ({
+            ...f,
+            distanceKm:
+              coords && f.latitude != null && f.longitude != null
+                ? haversineKm(coords.lat, coords.lng, f.latitude, f.longitude)
+                : undefined,
+          }));
+        setData({
+          nationalHelplines: pack.nationalHelplines,
+          facilities,
+          districts: Array.from(new Set(pack.facilities.map((f) => f.district))).sort(),
+          guidance: [
+            'Call 999 or 109 directly over cellular voice—works even when mobile internet is off.',
+            'Share your location via SMS using the SOS Companion page when data is unavailable.',
+          ],
+          locationSharingDesignNote:
+            'Offline fallback active: showing cached verified helplines and facilities.',
+        });
+      })
       .finally(() => setLoading(false));
   }, [district, coords]);
 

@@ -1,0 +1,10 @@
+{
+  "name": "NariSafe Bangladesh",
+  "short_name": "NariSafe",
+  "description": "Know the Area. Understand the Risks. Plan Your Journey. Stay Connected.",
+  "start_url": "/companion",
+  "display": "standalone",
+  "background_color": "#FAF8FC",
+  "theme_color": "#4C1D95",
+  "icons": []
+}

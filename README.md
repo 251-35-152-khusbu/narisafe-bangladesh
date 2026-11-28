@@ -2,7 +2,7 @@
 
 > **"Know the Area. Understand the Risks. Plan Your Journey. Stay Connected."**
 
-NariSafe Bangladesh is an academic, privacy-first geospatial women's safety intelligence platform built for Bangladesh. It integrates interactive OpenStreetMap visualizations, separated historical crime statistics, moderated news monitoring, approximate community reporting, Bangladeshi mobile operator connectivity coverage, transparent rule-based safety trend indicators, route context comparison, and verified emergency directories.
+NariSafe Bangladesh is an academic, privacy-first geospatial women's safety intelligence platform built for Bangladesh. It integrates interactive OpenStreetMap visualizations, separated historical crime statistics, moderated news monitoring, approximate community reporting, Bangladeshi mobile operator connectivity coverage, transparent rule-based safety trend indicators, route context comparison, verified emergency directories, and an offline-capable Live Safety Companion & SOS Web Wrapper.
 
 ---
 
@@ -20,89 +20,59 @@ NariSafe Bangladesh is an academic, privacy-first geospatial women's safety inte
 
 ---
 
-## Tech Stack
+## Quick Start (Local Development)
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router DOM, Lucide React, Recharts, Leaflet & OpenStreetMap
-- **Backend**: Node.js, Express.js, TypeScript, Zod, JWT (`jsonwebtoken`), `bcryptjs`, Helmet, CORS, `express-rate-limit`
-- **Database**: PostgreSQL + PostGIS (`database/migrations/001_initial_schema.sql`), plus a zero-setup `DB_MODE=local` demonstration store for running locally without a PostgreSQL server
-- **Analytics**: Python 3 (`analytics/data_processing/news_pipeline.py`, `analytics/trend_analysis/trend_model.py`, `pandas`, `scikit-learn`)
-
----
-
-## Quick Start (Local Mode — Zero External Database Required)
-
-### Prerequisites
-- **Node.js** >= 20
-- **npm** >= 10
-- **Python** >= 3.11 (for analytics scripts)
-
-### 1. Install Dependencies
 ```bash
 cd narisafe-bangladesh
 npm --prefix backend install
 npm --prefix frontend install
-```
-
-### 2. Configure Environment
-Copy `.env.example` to `.env` (already pre-configured in development as `.env` with `DB_MODE=local`):
-```bash
-cp .env.example .env
-```
-
-### 3. Run Backend & Frontend Together
-```bash
 npm run dev
 ```
+
 - **Frontend**: `http://localhost:5173`
 - **Backend API**: `http://localhost:5000/api/health`
 
-In **VS Code**, open `narisafe-bangladesh.code-workspace` and press **Ctrl+Shift+B** (run task) or **F5** (launch Edge/Chrome with full-stack servers).
+### Demonstration Accounts
+- **Standard User**: `user@narisafe.demo` / `NariUser#2026`
+- **Administrator**: `admin@narisafe.demo` / `NariAdmin#2026`
 
 ---
 
-## Connecting PostgreSQL + PostGIS (Optional / Production Mode)
+## Connecting PostgreSQL + PostGIS
 
-1. Create a PostgreSQL database with the `postgis` extension enabled (e.g., `narisafe_bangladesh`).
-2. Update `.env`:
-   ```env
-   DB_MODE=postgres
-   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/narisafe_bangladesh
-   JWT_SECRET=your-long-random-production-secret
-   ```
-3. Run schema migration and demonstration seeds:
+1. Create a PostgreSQL database with `postgis` enabled.
+2. Set `DB_MODE=postgres` and `DATABASE_URL` in `.env`.
+3. Apply migrations (`001_initial_schema.sql`, `002_safety_checkins.sql`) and seed data:
    ```bash
    npm --prefix backend run db:seed
    ```
-4. Start the application (`npm run dev`).
 
 ---
 
-## Demonstration Accounts (Development Only)
+## Deploy to Vercel (Vercel Services — Beta)
 
-| Role | Email | Password |
-|---|---|---|
-| Standard User | `user@narisafe.demo` | `NariUser#2026` |
-| Administrator | `admin@narisafe.demo` | `NariAdmin#2026` |
+The project includes [vercel.json](vercel.json) configured with **Vercel Services** (currently in Beta on all plans) to deploy both `frontend/` (Vite SPA with `/index.html` fallback) and `backend/` (Express entrypoint `src/server.ts` behind `/api/(.*)`) in one deployment.
+
+1. Set the Vercel project **Root Directory** to `narisafe-bangladesh` (if deploying from a parent repository).
+2. Configure environment variables in Vercel Project Settings:
+   - `JWT_SECRET` (strong random secret >= 32 characters)
+   - `DB_MODE=postgres` and `DATABASE_URL` (e.g., Neon PostgreSQL + PostGIS — recommended for durable persistence since serverless `/tmp` is ephemeral)
+3. Deploy via Git integration or Vercel CLI:
+   ```bash
+   vercel --prod
+   ```
 
 ---
 
-## Testing & Verification Scripts
+## Testing & Verification
 
 ```bash
-# Backend TypeScript check + automated API & security test suite
 npm --prefix backend run typecheck
 npm run test:backend
-
-# Frontend TypeScript check + Vite production bundle
-npm --prefix frontend run typecheck
 npm run build
-
-# Python analytics self-tests (robots.txt compliance, duplicate hashing, rule-model)
 python analytics/data_processing/news_pipeline.py --self-test
 python analytics/trend_analysis/trend_model.py --self-test
 ```
-
----
 
 ## Documentation Index
 

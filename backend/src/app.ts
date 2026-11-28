@@ -14,6 +14,7 @@ import routesRoutes from './routes/routesRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import emergencyRoutes from './routes/emergencyRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import companionRoutes from './routes/companionRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -61,6 +62,7 @@ export function createApp() {
   app.use('/api', authRoutes);
   app.use('/api', emergencyRoutes);
   app.use('/api', adminRoutes);
+  app.use('/api', companionRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({

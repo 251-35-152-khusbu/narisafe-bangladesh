@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: '/network', label: 'Network' },
   { to: '/trends', label: 'Trends' },
   { to: '/routes', label: 'Routes' },
+  { to: '/companion', label: 'SOS Companion' },
   { to: '/emergency', label: 'Emergency' },
 ];
 
@@ -56,11 +57,11 @@ export function Navbar() {
 
         <div className="hidden xl:flex items-center gap-2">
           <Link
-            to="/emergency"
+            to="/companion"
             className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
           >
             <PhoneCall className="h-3.5 w-3.5" />
-            <span>999 / 109</span>
+            <span>Live SOS</span>
           </Link>
 
           {user ? (

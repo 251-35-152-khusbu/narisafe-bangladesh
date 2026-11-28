@@ -7,7 +7,9 @@ import { RuntimeStoreData } from './types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const LOCAL_STORE_PATH = path.resolve(__dirname, '../../data/runtime-store.json');
+const LOCAL_STORE_PATH = process.env.VERCEL
+  ? path.join('/tmp', 'narisafe-runtime-store.json')
+  : path.resolve(__dirname, '../../data/runtime-store.json');
 
 let memoryStore: RuntimeStoreData | null = null;
 

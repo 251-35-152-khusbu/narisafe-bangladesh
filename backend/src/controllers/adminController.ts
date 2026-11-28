@@ -13,6 +13,7 @@ import {
   updateUserRoleAsAdmin,
   verifyIncidentAsAdmin,
 } from '../services/adminService.js';
+import { listSafetyCheckInsForAdmin } from '../services/companionService.js';
 import {
   createCrimeStatSchema,
   createLocationSchema,
@@ -153,4 +154,8 @@ export function adminUpdateUserRoleHandler(req: Request, res: Response) {
 
 export function adminAuditLogsHandler(_req: Request, res: Response) {
   res.json({ success: true, data: listAuditAndVerificationLogs() });
+}
+
+export function adminCheckInsHandler(_req: Request, res: Response) {
+  res.json({ success: true, data: listSafetyCheckInsForAdmin() });
 }

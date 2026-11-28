@@ -8,13 +8,16 @@ venv/
 # Build outputs
 dist/
 build/
+*.tsbuildinfo
 
 # Environment & local runtime data
 .env
 .env.local
 backend/.env
 frontend/.env
-backend/data/runtime-store.json
+backend/data/
+.vercel/
+.vscode-local-backup/
 
 # Logs & OS files
 *.log

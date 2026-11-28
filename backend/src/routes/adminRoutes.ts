@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   adminAuditLogsHandler,
+  adminCheckInsHandler,
   adminCreateLocationHandler,
   adminCreateNewsHandler,
   adminCreateStatHandler,
@@ -31,5 +32,6 @@ router.post('/admin/locations', adminCreateLocationHandler);
 router.get('/admin/users', adminListUsersHandler);
 router.patch('/admin/users/:id/role', adminUpdateUserRoleHandler);
 router.get('/admin/audit-logs', adminAuditLogsHandler);
+router.get('/admin/checkins', adminCheckInsHandler);
 
 export default router;

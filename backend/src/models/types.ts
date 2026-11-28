@@ -220,6 +220,20 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export interface SafetyCheckInRecord {
+  id: string;
+  userId: string | null;
+  status: 'safe_checkin' | 'might_be_in_danger' | 'in_danger';
+  latitude: number;
+  longitude: number;
+  matchedLocationId: string | null;
+  matchedAreaName: string;
+  district: string;
+  note: string;
+  consentGiven: boolean;
+  createdAt: string;
+}
+
 export interface RuntimeStoreData {
   users: UserRecord[];
   locations: LocationRecord[];
@@ -235,4 +249,5 @@ export interface RuntimeStoreData {
   emergencyServices: EmergencyServiceRecord[];
   verificationLogs: VerificationLogRecord[];
   auditLogs: AuditLogRecord[];
+  safetyCheckIns?: SafetyCheckInRecord[];
 }
