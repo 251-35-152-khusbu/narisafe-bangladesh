@@ -415,4 +415,12 @@ describe('NariSafe Bangladesh API', () => {
     assert.equal(goodCheckIn.status, 201);
     assert.equal(goodCheckIn.body.data.dispatchStatus, 'logged_in_narisafe_only');
   });
+
+  it('Handles X-Forwarded-For proxy headers cleanly without express-rate-limit 500 error', async () => {
+    const res = await request(app)
+      .get('/api/overview')
+      .set('X-Forwarded-For', '203.0.113.45');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+  });
 });

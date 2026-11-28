@@ -21,9 +21,19 @@ async function apiRequest<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: 
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  const json = (await res.json()) as ApiEnvelope<T>;
-  if (!res.ok || !json.success) {
-    throw new Error(json.error ?? `Request failed (${res.status})`);
+
+  const rawText = await res.text();
+  let json: ApiEnvelope<T> | null = null;
+  try {
+    json = rawText ? (JSON.parse(rawText) as ApiEnvelope<T>) : null;
+  } catch {
+    throw new Error(
+      `Server returned a non-JSON response (HTTP ${res.status}): ${rawText.slice(0, 120)}`
+    );
+  }
+
+  if (!res.ok || !json || !json.success) {
+    throw new Error(json?.error ?? `Request failed (HTTP ${res.status})`);
   }
   return json.data;
 }

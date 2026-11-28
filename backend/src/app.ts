@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -19,10 +19,29 @@ import companionRoutes from './routes/companionRoutes.js';
 export function createApp() {
   const app = express();
 
+  // Trust Vercel / reverse-proxy X-Forwarded-For headers for rate limiting
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = new Set(
+    env.corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean)
+  );
+  if (process.env.VERCEL_URL) {
+    allowedOrigins.add(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+
   app.use(helmet());
   app.use(
     cors({
-      origin: env.corsOrigin.split(',').map((origin) => origin.trim()),
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin) || origin.endsWith('.vercel.app')) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     })
   );
@@ -68,6 +87,14 @@ export function createApp() {
     res.status(404).json({
       success: false,
       error: 'Endpoint not found',
+    });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[NariSafe API Error]', err);
+    res.status(500).json({
+      success: false,
+      error: err instanceof Error ? err.message : 'Internal server error',
     });
   });
 

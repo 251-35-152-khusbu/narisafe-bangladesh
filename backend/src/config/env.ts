@@ -2,12 +2,20 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Load backend/.env first, falling back to project root .env
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+if (!process.env.VERCEL) {
+  try {
+    if (typeof import.meta?.url === 'string') {
+      const __filename = fileURLToPath(import.meta.url);
+      const __dirname = path.dirname(__filename);
+      dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+      dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+    } else {
+      dotenv.config();
+    }
+  } catch {
+    // Ignore missing .env in serverless environments
+  }
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
