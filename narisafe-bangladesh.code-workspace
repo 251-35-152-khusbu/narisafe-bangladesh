@@ -1,0 +1,12 @@
+{
+  "folders": [
+    {
+      "name": "NariSafe Bangladesh",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "css.lint.unknownAtRules": "ignore",
+    "typescript.tsdk": "frontend/node_modules/typescript/lib"
+  }
+}
