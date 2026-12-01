@@ -16,7 +16,6 @@ build/
 backend/.env
 frontend/.env
 backend/data/
-api/server.bundle.cjs
 .vercel/
 .vscode-local-backup/
 
